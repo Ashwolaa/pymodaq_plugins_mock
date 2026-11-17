@@ -57,6 +57,7 @@ build-backend = "hatchling.build"
 
 [tool.pymodaq.devices]  # Capabilities devices, written as pymodaq.devices entry points by the build hook
 mock_stage = "pymodaq_plugins_mock.devices.stage:MockStage"
+mock_spectrometer = "pymodaq_plugins_mock.devices.spectrometer:MockSpectrometer"
 
 [tool.hatch.metadata.hooks.custom]
 
