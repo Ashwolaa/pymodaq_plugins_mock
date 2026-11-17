@@ -66,3 +66,12 @@ ViewerND
 
 * **Mock ND** detector to test PyMoDAQ functionalities
 * **LECO director** to communicate with other DAQ_Viewer or third party applications
+
+Devices
++++++++
+
+Capabilities devices, declared in the ``[tool.pymodaq.devices]`` table of ``pyproject.toml``
+(they need a PyMoDAQ with ``pymodaq.control_modules.hardware``):
+
+* **mock_stage** (``MockStage``) three-axis stage: a target per axis settling on its readback, an enable per
+  axis, a motion status and a speed setting

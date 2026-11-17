@@ -55,6 +55,9 @@ requires = [
 ]
 build-backend = "hatchling.build"
 
+[tool.pymodaq.devices]  # Capabilities devices, written as pymodaq.devices entry points by the build hook
+mock_stage = "pymodaq_plugins_mock.devices.stage:MockStage"
+
 [tool.hatch.metadata.hooks.custom]
 
 [tool.hatch.version]
