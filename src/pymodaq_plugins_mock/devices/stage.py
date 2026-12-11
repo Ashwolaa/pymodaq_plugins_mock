@@ -46,10 +46,17 @@ def _axis(axis: str, hi: float):
 class MockStage:
     """Three axes x, y, z (in mm), each with a readback ``<axis>_readback``, and a ``motion`` status.
 
+    Its ``port`` is a connection setting (kept in the experiment, not in the states): the stage does not open
+    on ``'unplugged'``.
+
     The axes start disabled: a move of a disabled axis fails until its Enable is set.
     """
 
     params = [
+        {'title': 'Port:', 'name': 'port', 'type': 'list', 'value': 'COM1',
+         'limits': ['COM1', 'COM2', 'COM3', 'unplugged'], 'connection': True,
+         'tip': 'Where the stage is plugged (a fake port): a connection setting, kept in the experiment. '
+                'The stage does not open on "unplugged"'},
         {'title': 'Speed:', 'name': 'speed', 'type': 'float', 'value': 10.0, 'limits': (0.1, 100),
          'suffix': 'mm/s', 'tip': 'Speed of every axis'},
     ]
@@ -69,6 +76,8 @@ class MockStage:
                                   if c.readback}
 
     def open(self, settings):
+        if settings.child('port').value() == 'unplugged':
+            raise ConnectionError('No stage on this port: choose COM1, COM2 or COM3')
         self._speed = settings.child('speed').value()
         self._last_update = time.monotonic()
 

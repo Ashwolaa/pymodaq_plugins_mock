@@ -62,6 +62,15 @@ def test_declarations():
     assert caps.control('x').readback == 'x_readback'
 
 
+def test_the_port_is_a_connection_setting_and_unplugged_does_not_open(clock):
+    from pymodaq.control_modules.devices.connection import connection_paths
+    assert connection_paths(MockStage.params) == [('port',)]
+    settings = make_plugin_settings(MockStage)
+    settings.child('port').setValue('unplugged')
+    with pytest.raises(ConnectionError):
+        MockStage().open(settings)
+
+
 def test_a_disabled_axis_refuses_to_move(stage):
     with pytest.raises(RuntimeError, match='x is disabled'):
         write(stage, 'x', 5)
