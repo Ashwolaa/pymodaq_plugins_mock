@@ -5,15 +5,15 @@ import numpy as np
 import pytest
 
 try:
-    available = importlib.util.find_spec('pymodaq.control_modules.hardware') is not None
+    available = importlib.util.find_spec('pymodaq.devices') is not None
 except ModuleNotFoundError:  # pymodaq is not installed
     available = False
 if not available:
-    pytest.skip('The Capabilities devices need a PyMoDAQ with pymodaq.control_modules.hardware',
+    pytest.skip('The Capabilities devices need a PyMoDAQ with pymodaq.devices',
                 allow_module_level=True)
 
-from pymodaq.control_modules.hardware.capabilities import Capabilities, apply_write, check_device_class
-from pymodaq.control_modules.hardware.hardware_thread import make_plugin_settings
+from pymodaq.control_modules.devices.capabilities import Capabilities, apply_write, check_device_class
+from pymodaq.control_modules.devices.hardware_thread import make_plugin_settings
 
 from pymodaq_plugins_mock.devices.spectrometer import LONG_EXPOSURE_MS, N_PIXELS, MockSpectrometer
 

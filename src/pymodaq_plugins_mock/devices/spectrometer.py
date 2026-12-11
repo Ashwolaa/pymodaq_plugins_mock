@@ -2,13 +2,13 @@
 
 A 1D spectrum read with the others in one ``read()``, a temperature and a status answered by their own methods
 (``get='_read_...'``), an exposure and a trigger source read back from what was last written (``get=STORED``),
-and an ``averaging`` setting that is not a quantity. Needs PyMoDAQ with ``pymodaq.control_modules.hardware``.
+and an ``averaging`` setting that is not a quantity. Needs PyMoDAQ with ``pymodaq.devices``.
 """
 import time
 
 import numpy as np
 
-from pymodaq.control_modules.hardware.capabilities import STORED, control, measurement
+from pymodaq.devices import STORED, control, measurement
 
 N_PIXELS = 256
 LONG_EXPOSURE_MS = 500  # above it, the spectrometer turns averaging off by itself

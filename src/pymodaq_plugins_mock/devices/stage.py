@@ -2,13 +2,13 @@
 
 Each axis is a target (a control, settling on its readback) plus an enable switch. The positions move
 towards their targets at the ``speed`` setting, and only advance when the device is read, so there is
-no background thread to stop. Needs PyMoDAQ with ``pymodaq.control_modules.hardware``.
+no background thread to stop. Needs PyMoDAQ with ``pymodaq.devices``.
 """
 import time
 
 import numpy as np
 
-from pymodaq.control_modules.hardware.capabilities import Capabilities, control, measurement
+from pymodaq.devices import Capabilities, control, measurement
 
 AXES = ('x', 'y', 'z')
 

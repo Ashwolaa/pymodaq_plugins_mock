@@ -4,15 +4,15 @@ import importlib.util
 import pytest
 
 try:
-    available = importlib.util.find_spec('pymodaq.control_modules.hardware') is not None
+    available = importlib.util.find_spec('pymodaq.devices') is not None
 except ModuleNotFoundError:  # pymodaq is not installed
     available = False
 if not available:
-    pytest.skip('The Capabilities devices need a PyMoDAQ with pymodaq.control_modules.hardware',
+    pytest.skip('The Capabilities devices need a PyMoDAQ with pymodaq.devices',
                 allow_module_level=True)
 
-from pymodaq.control_modules.hardware.capabilities import Capabilities, apply_write, check_device_class
-from pymodaq.control_modules.hardware.hardware_thread import make_plugin_settings
+from pymodaq.control_modules.devices.capabilities import Capabilities, apply_write, check_device_class
+from pymodaq.control_modules.devices.hardware_thread import make_plugin_settings
 
 from pymodaq_plugins_mock.devices import stage as stage_module
 from pymodaq_plugins_mock.devices.stage import MockStage
@@ -101,7 +101,7 @@ def test_stop_freezes_the_target_where_the_axis_is(stage, clock):
 
 def test_through_the_hardware_thread(qtbot):
     """As the Dashboard drives it: one hardware thread, a Controller, a settling move"""
-    from pymodaq.control_modules.hardware.hardware_registry import HardwareKey, HardwareRegistry
+    from pymodaq.control_modules.devices.hardware_registry import HardwareKey, HardwareRegistry
 
     registry = HardwareRegistry()
     try:
