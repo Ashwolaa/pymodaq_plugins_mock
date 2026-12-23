@@ -12,7 +12,7 @@ if not available:
                 allow_module_level=True)
 
 from pymodaq.control_modules.devices.capabilities import Capabilities, apply_write, check_device_class
-from pymodaq.control_modules.devices.hardware_thread import make_plugin_settings
+from pymodaq.control_modules.devices.device_thread import make_plugin_settings
 
 from pymodaq_plugins_mock.devices import stage as stage_module
 from pymodaq_plugins_mock.devices.stage import MockStage
@@ -108,13 +108,13 @@ def test_stop_freezes_the_target_where_the_axis_is(stage, clock):
     assert motion(stage) == 'idle'
 
 
-def test_through_the_hardware_thread(qtbot):
+def test_through_the_device_thread(qtbot):
     """As the Dashboard drives it: one hardware thread, a Controller, a settling move"""
-    from pymodaq.control_modules.devices.hardware_registry import HardwareKey, HardwareRegistry
+    from pymodaq.control_modules.devices.device_registry import DeviceKey, DeviceRegistry
 
-    registry = HardwareRegistry()
+    registry = DeviceRegistry()
     try:
-        controller = registry.attach(HardwareKey(hardware_class=MockStage, controller_id=0), MockStage)
+        controller = registry.attach(DeviceKey(hardware_class=MockStage, controller_id=0), MockStage)
         controller.thread.ini_hardware()
         assert controller.connected
         with qtbot.waitSignal(controller.written, timeout=2000):

@@ -13,7 +13,7 @@ if not available:
                 allow_module_level=True)
 
 from pymodaq.control_modules.devices.capabilities import Capabilities, apply_write, check_device_class
-from pymodaq.control_modules.devices.hardware_thread import make_plugin_settings
+from pymodaq.control_modules.devices.device_thread import make_plugin_settings
 
 from pymodaq_plugins_mock.devices.spectrometer import LONG_EXPOSURE_MS, N_PIXELS, MockSpectrometer
 
