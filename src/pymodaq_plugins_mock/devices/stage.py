@@ -13,13 +13,6 @@ from pymodaq.devices import Capabilities, control, measurement
 AXES = ('x', 'y', 'z')
 
 
-class _Readings(dict):
-    """What ``read()`` returns: one array per requested quantity, looked up like a DataToExport."""
-
-    def get_data_from_name(self, name):
-        return self[name]
-
-
 def _axis(axis: str, hi: float):
     """The enable switch and the target of one axis."""
 
@@ -37,7 +30,7 @@ def _axis(axis: str, hi: float):
     def set_enabled(stage, value):
         stage._enabled[axis] = value == 'enabled'
 
-    enable = control(values=['disabled', 'enabled'], merge_into=axis, label='Enable', set=set_enabled)
+    enable = control(values=['disabled', 'enabled'], merge_into=axis, set=set_enabled)
     target = control(units='mm', lo=0, hi=hi, epsilon=0.01, label=axis.upper(), ui_add=('slider',),
                      readback=True, set=set_target, stop=stop)
     return enable, target
@@ -64,7 +57,7 @@ class MockStage:
     x_enable, x = _axis('x', 50)
     y_enable, y = _axis('y', 50)
     z_enable, z = _axis('z', 10)
-    motion = measurement(values=['idle', 'moving'], label='Motion')
+    motion = measurement(values=['idle', 'moving'])
 
     def __init__(self):
         self._target = {axis: 0.0 for axis in AXES}
@@ -98,10 +91,10 @@ class MockStage:
             error = self._target[axis] - self._position[axis]
             self._position[axis] += float(np.clip(error, -step, step))
 
-    def read(self, names=None, fresh=True):
+    def read(self, names):
         self._advance()
-        readings = _Readings()
-        for name in names or []:
+        readings = {}
+        for name in names:
             if name in self._axis_of_readback:
                 readings[name] = np.array([self._position[self._axis_of_readback[name]]])
             elif name == 'motion':

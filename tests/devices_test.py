@@ -47,11 +47,11 @@ def write(stage, name, value):
 
 
 def position(stage, axis):
-    return float(stage.read([f'{axis}_readback']).get_data_from_name(f'{axis}_readback')[0])
+    return float(stage.read([f'{axis}_readback'])[f'{axis}_readback'][0])
 
 
 def motion(stage):
-    return str(stage.read(['motion']).get_data_from_name('motion')[0])
+    return str(stage.read(['motion'])['motion'][0])
 
 
 def test_declarations():

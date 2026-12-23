@@ -32,7 +32,7 @@ def write(spectrometer, name, value):
 
 
 def spectrum(spectrometer):
-    return spectrometer.read(['spectrum']).get_data_from_name('spectrum')
+    return spectrometer.read(['spectrum'])['spectrum']
 
 
 def test_declarations():

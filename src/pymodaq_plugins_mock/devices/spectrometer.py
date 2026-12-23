@@ -14,13 +14,6 @@ N_PIXELS = 256
 LONG_EXPOSURE_MS = 500  # above it, the spectrometer turns averaging off by itself
 
 
-class _Readings(dict):
-    """What ``read()`` returns: one array per requested quantity, looked up like a DataToExport."""
-
-    def get_data_from_name(self, name):
-        return self[name]
-
-
 class MockSpectrometer:
     """A spectrum of ``N_PIXELS`` points whose signal scales with the exposure and whose noise shrinks with the
     averaging.
@@ -35,10 +28,10 @@ class MockSpectrometer:
          'tip': f'Reads averaged into the spectrum; turned off above {LONG_EXPOSURE_MS} ms exposure'},
     ]
 
-    spectrum = measurement(units='counts', shape=(N_PIXELS,), label='Spectrum')
+    spectrum = measurement(units='counts', shape=(N_PIXELS,))
     temperature = measurement(units='K', label='Sensor temperature', get='_read_temperature')
     status = measurement(values=['idle', 'running'], label='Device state', get='_read_status')
-    exposure = control(units='ms', lo=1, hi=1000, label='Exposure', get=STORED, post_set='_clamp_averaging')
+    exposure = control(units='ms', lo=1, hi=1000, get=STORED, post_set='_clamp_averaging')
     trigger = control(values=['internal', 'external'], label='Trigger source', get=STORED)
 
     def __init__(self):
@@ -59,9 +52,9 @@ class MockSpectrometer:
     def close(self):
         pass
 
-    def read(self, names=None, fresh=True):
-        readings = _Readings()
-        for name in names or ['spectrum']:
+    def read(self, names):
+        readings = {}
+        for name in names:
             if name == 'spectrum':
                 x = np.linspace(0, 4 * np.pi, N_PIXELS)
                 signal = (np.sin(x + self._elapsed()) + 1.5) * self.exposure / 10
