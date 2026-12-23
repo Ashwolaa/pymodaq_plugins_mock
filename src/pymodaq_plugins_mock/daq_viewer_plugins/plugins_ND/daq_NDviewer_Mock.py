@@ -135,7 +135,6 @@ class DAQ_NDViewer_Mock(DAQ_Viewer_base):
 
         self.ind_data += 1
 
-        QThread.msleep(100)
 
         return self.image
 
@@ -204,6 +203,7 @@ class DAQ_NDViewer_Mock(DAQ_Viewer_base):
     def average_data(self, Naverage):
         data_tmp = np.zeros_like(self.image)
         for ind in range(Naverage):
+            QThread.msleep(100)  # the exposure of one frame, not for the data made at initialization
             data_tmp += self.set_Mock_data()
         data_tmp = data_tmp / Naverage
 

@@ -1,4 +1,4 @@
-from qtpy import QtWidgets, QtCore
+from qtpy import QtWidgets
 
 from pymodaq_utils.utils import ThreadCommand, getLineInfo
 from pymodaq.utils.data import DataFromPlugins, DataToExport
@@ -129,19 +129,16 @@ class DAQ_0DViewer_Mock(DAQ_Viewer_base):
             False if initialization failed otherwise True
         """
         self.emit_status(ThreadCommand('show_splash', 'Starting initialization'))
-        QtCore.QThread.msleep(100)
         if self.is_master:
             self.controller = 'Mock controller'
         else:
             self.controller = controller
 
         self.emit_status(ThreadCommand('show_splash', 'generating Mock Data'))
-        QtCore.QThread.msleep(500)
         self.set_Mock_data()
         self.emit_status(ThreadCommand('update_main_settings', [['wait_time'],
                                                                 self.settings.child('wait_time').value(), 'value']))
         self.emit_status(ThreadCommand('show_splash', 'Displaying initial data'))
-        QtCore.QThread.msleep(500)
 
         enabled = [p.name() for p in self.settings.child('mocks').children() if p.value()]
         if enabled:

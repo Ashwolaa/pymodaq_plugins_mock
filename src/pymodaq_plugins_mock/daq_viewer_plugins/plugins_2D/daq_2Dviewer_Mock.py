@@ -89,7 +89,6 @@ class DAQ_2DViewer_Mock(DAQ_Viewer_base):
 
         self.ind_data += 1
 
-        QThread.msleep(100)
         self.x_axis = Axis(label='the x axis', data=x_axis, index=1)
         self.y_axis = Axis(label='the y axis', data=y_axis, index=0)
 
@@ -161,6 +160,8 @@ class DAQ_2DViewer_Mock(DAQ_Viewer_base):
         data = []  # list of image (at most 3 for red, green and blue channels)
         data_tmp = np.zeros_like(self.image)
         for ind in range(Naverage):
+            if not init:
+                QThread.msleep(100)  # the exposure of one frame, not for the data made at initialization
             data_tmp += self.set_Mock_data()
         data_tmp = data_tmp / Naverage
 
