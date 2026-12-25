@@ -108,6 +108,51 @@ def test_stop_freezes_the_target_where_the_axis_is(stage, clock):
     assert motion(stage) == 'idle'
 
 
+def simulate(stage, fault):
+    stage.settings.child('simulate').setValue(fault)
+    stage.commit_settings(stage.settings.child('simulate'))
+
+
+def test_a_simulated_read_error_ends_with_the_fault(stage):
+    simulate(stage, 'read error')
+    with pytest.raises(ConnectionError):
+        stage.read(['x_readback'])
+    simulate(stage, 'none')
+    assert position(stage, 'x') == 0
+
+
+def test_a_simulated_slow_read_answers_late(stage, monkeypatch):
+    waits = []
+    monkeypatch.setattr(stage_module.time, 'sleep', waits.append)
+    position(stage, 'x')
+    assert waits == []
+    simulate(stage, 'slow read')
+    position(stage, 'x')
+    assert waits == [stage_module.SLOW_READ_S]
+
+
+def test_a_simulated_stuck_axis_stays_until_the_fault_ends(stage, clock):
+    write(stage, 'x_enable', 'enabled')
+    write(stage, 'x', 5)
+    clock.now += 0.2
+    simulate(stage, 'stuck axis')
+    clock.now += 10
+    assert position(stage, 'x') == pytest.approx(2)  # where it was when it got stuck
+    assert motion(stage) == 'moving'
+    simulate(stage, 'none')
+    clock.now += 0.1
+    assert position(stage, 'x') == pytest.approx(3)  # goes on from there, without a jump
+
+
+def test_a_fault_chosen_before_opening_is_there_once_open(clock):
+    settings = make_plugin_settings(MockStage)
+    settings.child('simulate').setValue('read error')
+    stage = MockStage()
+    stage.open(settings)
+    with pytest.raises(ConnectionError):
+        stage.read(['motion'])
+
+
 def test_through_the_device_thread(qtbot):
     """As the Dashboard drives it: one hardware thread, a Controller, a settling move"""
     from pymodaq.control_modules.devices.device_registry import DeviceKey, DeviceRegistry

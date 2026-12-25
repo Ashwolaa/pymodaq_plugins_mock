@@ -11,6 +11,7 @@ import numpy as np
 from pymodaq.devices import Capabilities, control, measurement
 
 AXES = ('x', 'y', 'z')
+SLOW_READ_S = 2.0  # how long a read takes with the 'slow read' fault
 
 
 def _axis(axis: str, hi: float):
@@ -43,6 +44,9 @@ class MockStage:
     on ``'unplugged'``.
 
     The axes start disabled: a move of a disabled axis fails until its Enable is set.
+
+    Its ``simulate`` setting plays a fault, to see how a program copes with one: reads taking ``SLOW_READ_S``,
+    reads failing as with the cable pulled, or axes no longer moving, whose target is then never reached.
     """
 
     params = [
@@ -52,6 +56,10 @@ class MockStage:
                 'The stage does not open on "unplugged"'},
         {'title': 'Speed:', 'name': 'speed', 'type': 'float', 'value': 10.0, 'limits': (0.1, 100),
          'suffix': 'mm/s', 'tip': 'Speed of every axis'},
+        {'title': 'Simulate:', 'name': 'simulate', 'type': 'list', 'value': 'none',
+         'limits': ['none', 'slow read', 'read error', 'stuck axis'],
+         'tip': f'A fault to play. "slow read": every read takes {SLOW_READ_S:g} s. "read error": every read fails. '
+                '"stuck axis": the axes stop where they are, so a move never settles'},
     ]
 
     x_enable, x = _axis('x', 50)
@@ -64,6 +72,7 @@ class MockStage:
         self._position = {axis: 0.0 for axis in AXES}
         self._enabled = {axis: False for axis in AXES}
         self._speed = 10.0
+        self._fault = 'none'
         self._last_update = time.monotonic()
         self._axis_of_readback = {c.readback: c.name for c in Capabilities.from_device(type(self)).controls
                                   if c.readback}
@@ -72,6 +81,7 @@ class MockStage:
         if settings.child('port').value() == 'unplugged':
             raise ConnectionError('No stage on this port: choose COM1, COM2 or COM3')
         self._speed = settings.child('speed').value()
+        self._fault = settings.child('simulate').value()
         self._last_update = time.monotonic()
 
     def close(self):
@@ -81,17 +91,26 @@ class MockStage:
         if param.name() == 'speed':
             self._advance()  # the time elapsed so far ran at the old speed
             self._speed = param.value()
+        elif param.name() == 'simulate':
+            self._advance()  # up to now under the previous fault
+            self._fault = param.value()
 
     def _advance(self) -> None:
         """Move every axis towards its target for the time elapsed since the last update."""
         now = time.monotonic()
         step = self._speed * (now - self._last_update)
         self._last_update = now
+        if self._fault == 'stuck axis':
+            return
         for axis in AXES:
             error = self._target[axis] - self._position[axis]
             self._position[axis] += float(np.clip(error, -step, step))
 
     def read(self, names):
+        if self._fault == 'slow read':
+            time.sleep(SLOW_READ_S)
+        elif self._fault == 'read error':
+            raise ConnectionError('The stage does not answer (simulated)')
         self._advance()
         readings = {}
         for name in names:

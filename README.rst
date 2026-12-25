@@ -74,6 +74,6 @@ Capabilities devices, declared in the ``[tool.pymodaq.devices]`` table of ``pypr
 (they need a PyMoDAQ with ``pymodaq.devices``):
 
 * **mock_stage** (``MockStage``) three-axis stage: a target per axis settling on its readback, an enable per
-  axis, a motion status and a speed setting
+  axis, a motion status, a speed setting and a simulate setting playing a fault (slow read, read error, stuck axis)
 * **mock_spectrometer** (``MockSpectrometer``) a 1D spectrum scaling with the exposure, a trigger source, a sensor
   temperature, a status and an averaging setting (turned off by the device above 500 ms of exposure)
