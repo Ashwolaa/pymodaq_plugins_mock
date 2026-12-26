@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 
-from pymodaq.devices import Capabilities, control, measurement
+from pymodaq.devices import Capabilities, Device, control, measurement
 
 AXES = ('x', 'y', 'z')
 SLOW_READ_S = 2.0  # how long a read takes with the 'slow read' fault
@@ -37,7 +37,7 @@ def _axis(axis: str, hi: float):
     return enable, target
 
 
-class MockStage:
+class MockStage(Device):
     """Three axes x, y, z (in mm), each with a readback ``<axis>_readback``, and a ``motion`` status.
 
     Its ``port`` is a connection setting (kept in the experiment, not in the states): the stage does not open

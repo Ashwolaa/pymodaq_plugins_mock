@@ -8,13 +8,13 @@ import time
 
 import numpy as np
 
-from pymodaq.devices import STORED, control, measurement
+from pymodaq.devices import STORED, Device, control, measurement
 
 N_PIXELS = 256
 LONG_EXPOSURE_MS = 500  # above it, the spectrometer turns averaging off by itself
 
 
-class MockSpectrometer:
+class MockSpectrometer(Device):
     """A spectrum of ``N_PIXELS`` points whose signal scales with the exposure and whose noise shrinks with the
     averaging.
 

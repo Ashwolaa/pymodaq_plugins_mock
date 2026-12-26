@@ -11,7 +11,8 @@ if not available:
     pytest.skip('The Capabilities devices need a PyMoDAQ with pymodaq.devices',
                 allow_module_level=True)
 
-from pymodaq.control_modules.devices.capabilities import Capabilities, apply_write, check_device_class
+from pymodaq.control_modules.devices.capabilities import Capabilities, apply_write
+from pymodaq.control_modules.devices.declaration_check import check_device_class
 from pymodaq.control_modules.devices.device_thread import make_plugin_settings
 
 from pymodaq_plugins_mock.devices import stage as stage_module
